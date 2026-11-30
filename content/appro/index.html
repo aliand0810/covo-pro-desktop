@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="js/01-module.41f0bd3478.js"></script>
+<meta charset="UTF-8">
+<meta name="covo-version" content="v79 · 2026-11-30">
+<style id="covo-boot">body{visibility:hidden!important}html{background:#f4f6fb}html.covo-boot-dark{background:#0b1220}</style>
+<script src="js/02-ouverture-sans-page-compacte.7380887ce5.js"></script><style id="covo-frame-guard">html{visibility:hidden!important}</style>
+<script>/* anti-clickjacking : page affichée seulement si elle n'est pas intégrée par un AUTRE site (les fenêtres internes de la suite restent permises) */
+(function(){var ok=window.self===window.top;if(!ok){try{ok=window.top.location.origin===window.location.origin}catch(e){ok=false}}
+if(ok){var g=document.getElementById('covo-frame-guard');if(g)g.parentNode.removeChild(g)}else{try{window.top.location=window.location.href}catch(e){}}})();</script>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+
+<script src="js/03-covo-sync-noyau-partage-par-.6b3ebe5e90.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Approvisionnement PRO — COVO</title>
+<link rel="manifest" id="pwa-manifest-link">
+<link rel="icon" type="image/png" sizes="192x192" href="img/3bea330a6a.png">
+<link rel="apple-touch-icon" href="img/3bea330a6a.png">
+<meta name="theme-color" content="#4c1d95">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Approvisionnement PRO">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/01-refonte-affichage-approvisio.5e18b16848.css">
+</head>
+<body>
+<script src="https://aliand0810.github.io/licences/licence_check.js" data-produit="COVO Pro" data-module="Investissement"></script>
+
+<div id="cp-access-gate" style="display:none;position:fixed;inset:0;z-index:100000;background:#0a0a0a;color:#fff;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:16px;">
+    <div style="font-size:3rem;">🔒</div>
+    <div id="cp-access-gate-title" style="font-size:1.2rem;font-weight:900;"></div>
+    <div id="cp-access-gate-msg" style="font-size:0.9rem;color:#ccc;max-width:420px;line-height:1.5;"></div>
+    <a id="cp-access-gate-link" href="../app/" target="covopro" style="display:none;text-decoration:none;background:linear-gradient(135deg,#4c1d95,#2f115c);color:#fff;padding:10px 22px;border-radius:9px;font-weight:800;font-size:0.9rem;">🔑 Se connecter dans COVO Pro</a>
+</div>
+
+<div id="cp-topbar">
+    <div class="cp-title">💼 Approvisionnement PRO<small>Achats & fournisseurs — données partagées avec COVO Pro</small></div>
+    <span id="cp-user-badge">👤 —</span>
+    <span id="cp-master-save-bar" onclick="cpMasterManualSave()" title="Sauvegarder toutes les modifications sur Google Drive (Admin-Développeur)" style="display:none;align-items:center;gap:5px;background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;font-weight:800;font-size:0.78rem;white-space:nowrap;user-select:none;">💾 <span id="cp-master-save-count">0</span></span>
+    <button id="cp-drive-pill" onclick="cpToggleDrivePanel()">☁️ Google Drive</button>
+    <button id="cp-install-btn" class="cp-back" style="display:none;border:1.5px solid var(--border-color);" onclick="cpInstallClick()" title="Installer l'application">📲 Installer</button>
+    <button id="cp-dark-toggle" onclick="cpToggleDark()">🌙</button>
+</div>
+<div id="cp-install-banner" style="display:none;position:sticky;top:0;z-index:9999;background:linear-gradient(135deg,#4c1d95,#2f115c);color:#fff;padding:10px 16px;align-items:center;justify-content:center;gap:14px;font-weight:600;font-size:0.85rem;flex-wrap:wrap;text-align:center;">
+    <span>📲 Installez Approvisionnement PRO pour l'ouvrir directement comme une application, en un clic.</span>
+    <span style="display:inline-flex;gap:8px;">
+        <button onclick="cpInstallClick()" style="background:#fff;color:#2f115c;border:none;border-radius:6px;padding:6px 14px;font-weight:800;cursor:pointer;font-size:0.82rem;">Installer maintenant</button>
+        <button onclick="cpDismissInstallBanner()" title="Fermer" style="background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,0.5);border-radius:6px;padding:6px 10px;cursor:pointer;font-size:0.82rem;">✕</button>
+    </span>
+</div>
+<div id="cp-login-banner" style="display:none;">⚠️ Aucune session COVO Pro détectée — les actions Modifier/Supprimer sont réservées aux administrateurs connectés. Connectez-vous d'abord dans COVO Pro.</div>
+
+<div id="cp-drive-panel" style="display:none;">
+    <div class="cp-drive-box">
+        <div style="font-weight:900;margin-bottom:8px;">☁️ Sauvegarde automatique Google Drive</div>
+        <div style="color:var(--text-muted);margin-bottom:10px;">Cette app partage la même sauvegarde Drive que COVO Pro (fichiers <code>covo_backup_*.json</code>). Connectez-vous une fois ici (ou laissez faire si déjà connecté depuis COVO Pro).</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+            <input type="text" id="cp-gdrive-client-id" placeholder="Client ID Google (ex: 123…apps.googleusercontent.com)" style="flex:1;min-width:220px;">
+            <button onclick="cpDriveConnect()">🔗 Connecter</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="secondary" onclick="cpDriveBackupNow()">💾 Sauvegarder maintenant</button>
+            <button class="secondary" onclick="cpDriveRestoreLatest()">📥 Restaurer la dernière sauvegarde</button>
+            <span id="cp-drive-status" style="font-size:0.74rem;color:var(--text-muted);">Non connecté</span>
+        </div>
+    </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- ===== ONGLET INVESTISSEMENT (repris de COVO Pro) ===================== -->
+<!-- ===================================================================== -->
+<div id="tab-investissement" style="padding:0;background:var(--bg-body);">
+
+    <!-- ══ EN-TÊTE PRO ══ -->
+    <div class="ivp-hero">
+        <div class="ivp-hero-deco" aria-hidden="true"></div>
+        <div class="ivp-hero-row">
+            <div class="ivp-hero-title">
+                <div class="ivp-hero-ico" aria-hidden="true">💼</div>
+                <div>
+                    <h1>Approvisionnement</h1>
+                    <p id="ivp-hero-sub">Achats · Fournisseurs · Crédits · Catégories</p>
+                </div>
+            </div>
+            <div class="ivp-hero-actions">
+                <button type="button" class="ivp-btn ghost-light" onclick="invOpenCatModal()" title="Gérer les catégories d’achat">⚙️ Catégories</button>
+                <button type="button" class="ivp-btn primary" onclick="window.invOpenAddModal()" title="Enregistrer un nouvel achat (raccourci : N)"><span aria-hidden="true">＋</span> Nouvel achat</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="ivp-wrap">
+        <div class="retours-tab-panel" id="rt-approvisionnements">
+
+            <!-- ══ BARRE D'OUTILS : période + filtres + vues ══ -->
+            <div class="ivp-toolbar">
+                <div class="ivp-tb-row">
+                    <div class="ivp-month" role="group" aria-label="Période">
+                        <button type="button" class="ivp-mnav" onclick="window._ivpMonthStep(1)" title="Mois précédent" aria-label="Mois précédent">‹</button>
+                        <select id="inv-filter-month" onchange="invRender()" aria-label="Mois"></select>
+                        <button type="button" class="ivp-mnav" onclick="window._ivpMonthStep(-1)" title="Mois suivant" aria-label="Mois suivant">›</button>
+                    </div>
+                    <div class="ivp-search">
+                        <span aria-hidden="true">🔍</span>
+                        <input type="text" id="inv-search" placeholder="Rechercher : désignation, fournisseur, n° d’achat, facture, produit…" oninput="invRender()" aria-label="Rechercher un achat">
+                    </div>
+                    <span id="inv-filter-total" class="ivp-total"></span>
+                </div>
+                <div class="ivp-tb-row">
+                    <div class="ivp-filters">
+                        <label class="ivp-sel"><span>Catégorie</span><select id="inv-filter-cat" onchange="invRender()"><option value="">Toutes</option></select></label>
+                        <label class="ivp-sel"><span>Fournisseur</span><select id="inv-filter-fourn" onchange="invRender()"><option value="">Tous</option></select></label>
+                        <label class="ivp-sel"><span>Paiement</span><select id="inv-filter-pay" onchange="invRender()">
+                            <option value="">Tous</option><option value="comptant">💵 Comptant</option><option value="cb">💳 CB</option><option value="cheque">📄 Chèque</option><option value="credit">🔄 Crédit</option><option value="offert">🎁 Offert</option>
+                        </select></label>
+                        <button type="button" class="ivp-reset" id="ivp-reset" onclick="window._ivpResetFilters()" title="Effacer les filtres">✕ Réinitialiser</button>
+                    </div>
+                    <div class="ivp-views">
+                        <div class="ivp-seg" role="group" aria-label="Affichage">
+                            <button type="button" id="ivp-v-cards" onclick="window._ivpSetView('cards')">▦ Cartes</button>
+                            <button type="button" id="ivp-v-table" onclick="window._ivpSetView('table')">☰ Tableau</button>
+                        </div>
+                        <button id="inv-toggle-charts" class="ivp-tog" onclick="_invToggleCharts();window._ivpSyncToggles()" title="Graphiques du mois">📊 Graphiques</button>
+                        <button id="inv-toggle-flux" class="ivp-tog" onclick="_invToggleFlux();window._ivpSyncToggles()" title="Synthèse des flux réglés / exigibles">📈 Flux</button>
+                        <button id="inv-toggle-group" class="ivp-tog" onclick="_invToggleGroup();window._ivpSyncToggles()" title="Regrouper par mois">🗂️ Grouper</button>
+                        <button id="inv-toggle-view" onclick="window._invToggleViewMode()" style="display:none;" aria-hidden="true" tabindex="-1">📋 Tableau</button>
+                        <div class="ivp-menu">
+                            <button type="button" class="ivp-tog" onclick="window._ivpMenu(this)" aria-haspopup="true" aria-expanded="false">📁 Données ▾</button>
+                            <div class="ivp-menu-pop" role="menu">
+                                <button type="button" role="menuitem" onclick="invExportCSV()">⬇️ Exporter le mois (CSV)</button>
+                                <button type="button" role="menuitem" onclick="invExportCSVFull()">📊 Export complet (CSV)</button>
+                                <label role="menuitem" title="Importer un fichier CSV d’achats">📤 Importer un CSV
+                                    <input type="file" id="inv-import-file" accept=".csv,.txt" style="display:none;" onchange="invImportCSV(this)">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Indicateurs clés -->
+            <div id="inv-stats-row" class="ivp-kpis"></div>
+
+            <!-- Analyse du mois : fournisseurs + paiements -->
+            <div id="inv-insights"></div>
+
+            <!-- Alertes crédits en attente -->
+            <div id="inv-credit-alerts" style="margin-bottom:14px;"></div>
+
+            <!-- ═══ SYNTHÈSE FLUX APPROVISIONNEMENT ════════════════════════════ -->
+            <div id="inv-flux-section" style="display:none;margin-bottom:16px;">
+
+              <!-- KPI cards flux -->
+              <div id="inv-flux-kpis" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;"></div>
+
+              <!-- Graphiques flux -->
+              <div style="display:grid;grid-template-columns:1.7fr 1fr;gap:12px;">
+
+                <!-- Stacked bar mensuel -->
+                <div style="background:var(--bg-card,#fff);border-radius:14px;border:1.5px solid var(--border-color,#eee);padding:14px 16px;overflow:hidden;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                    <div>
+                      <div style="font-size:0.78rem;font-weight:800;color:var(--text-main,#2c3e50);">📅 Flux mensuels — réglé vs exigible</div>
+                      <div style="font-size:0.62rem;color:var(--text-muted,#888);">12 derniers mois</div>
+                    </div>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                      <span style="display:flex;align-items:center;gap:3px;font-size:0.6rem;font-weight:700;color:#27ae60;"><span style="width:8px;height:8px;border-radius:2px;background:#27ae60;display:inline-block;"></span>Réglé</span>
+                      <span style="display:flex;align-items:center;gap:3px;font-size:0.6rem;font-weight:700;color:#e67e22;"><span style="width:8px;height:8px;border-radius:2px;background:#e67e22;display:inline-block;"></span>Exigible</span>
+                      <span style="display:flex;align-items:center;gap:3px;font-size:0.6rem;font-weight:700;color:#e74c3c;"><span style="width:8px;height:8px;border-radius:2px;background:#e74c3c;display:inline-block;"></span>En retard</span>
+                    </div>
+                  </div>
+                  <canvas id="inv-flux-bar" style="width:100%;height:180px;display:block;"></canvas>
+                </div>
+
+                <!-- Donut réglé vs exigible -->
+                <div style="background:var(--bg-card,#fff);border-radius:14px;border:1.5px solid var(--border-color,#eee);padding:14px 16px;overflow:hidden;">
+                  <div style="font-size:0.78rem;font-weight:800;color:var(--text-main,#2c3e50);margin-bottom:10px;">⚖️ Répartition globale</div>
+                  <canvas id="inv-flux-donut" style="width:100%;height:160px;display:block;"></canvas>
+                  <div id="inv-flux-donut-legend" style="margin-top:10px;display:flex;flex-direction:column;gap:5px;"></div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- ═══ GRAPHIQUES — SVG interactifs (survol = infobulle), même convention que Gestion Pro ══ -->
+            <div id="inv-charts-wrap" style="display:none;margin-bottom:16px;">
+                <div class="ech-charts-row" style="display:grid;grid-template-columns:1fr 1.4fr;gap:14px;">
+
+                    <!-- Répartition par catégorie -->
+                    <div class="ech-chart-card">
+                        <div class="ech-chart-title">🧩 Répartition par catégorie <span style="font-weight:400;font-size:0.65rem;color:var(--text-muted,#999);margin-left:auto;">Mois filtré</span></div>
+                        <div class="ech-chart-sub">Part de la dépense du mois par catégorie (survolez une barre)</div>
+                        <div id="inv-chart-categ"></div>
+                    </div>
+
+                    <!-- Évolution mensuelle -->
+                    <div class="ech-chart-card">
+                        <div class="ech-chart-title">📅 Évolution mensuelle <span style="font-weight:400;font-size:0.65rem;color:var(--text-muted,#999);margin-left:auto;">12 derniers mois</span></div>
+                        <div class="ech-chart-sub">Total des achats par mois, toutes catégories (survolez un mois)</div>
+                        <div id="inv-chart-trend"></div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ═══ LISTE DES ACHATS — vue Cartes (par défaut) ou vue Tableau triable ═══ -->
+            <div id="inv-list" style="color:var(--text-main,#2c3e50);display:flex;flex-direction:column;gap:6px;max-height:560px;overflow-y:auto;"></div>
+            <div id="inv-table-wrap" class="retours-table-wrap" style="display:none;max-height:560px;overflow-y:auto;">
+                <table class="retours-table" id="inv-table">
+                    <thead><tr>
+                        <th class="ech-th-sort ech-sort-active" onclick="window._invTableSortBy('date')" data-col="date">Date<span class="ech-sort-arrow">▼</span></th>
+                        <th class="ech-th-sort" onclick="window._invTableSortBy('numero')" data-col="numero">N°<span class="ech-sort-arrow">↕️</span></th>
+                        <th class="ech-th-sort" onclick="window._invTableSortBy('desc')" data-col="desc">Description<span class="ech-sort-arrow">↕️</span></th>
+                        <th class="ech-th-sort" onclick="window._invTableSortBy('fournisseur')" data-col="fournisseur">Fournisseur<span class="ech-sort-arrow">↕️</span></th>
+                        <th class="ech-th-sort" onclick="window._invTableSortBy('cat')" data-col="cat">Catégorie<span class="ech-sort-arrow">↕️</span></th>
+                        <th class="ech-th-sort" onclick="window._invTableSortBy('montant')" data-col="montant">Montant<span class="ech-sort-arrow">↕️</span></th>
+                        <th class="ech-th-sort" onclick="window._invTableSortBy('paiement')" data-col="paiement">Paiement<span class="ech-sort-arrow">↕️</span></th>
+                    </tr></thead>
+                    <tbody id="inv-table-tbody"></tbody>
+                </table>
+                <div id="inv-table-empty" style="display:none;text-align:center;padding:30px 20px;color:var(--text-muted,#888);font-size:0.85rem;">Aucun achat pour ce filtre.</div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="cp-toast-zone"></div>
+
+<div role="dialog" aria-modal="true" id="inv-add-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);z-index:20640;justify-content:center;align-items:center;padding:16px;">
+  <div style="background:var(--bg-card,#fff);border-radius:16px;width:100%;max-width:660px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,0.4);overflow:hidden;">
+    <!-- Header -->
+    <div style="background:linear-gradient(135deg,#9b59b6,#8e44ad);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+      <div style="color:white;font-weight:800;font-size:1rem;">&#x1f4bc; Nouvel Achat</div>
+      <button onclick="document.getElementById('inv-add-modal').style.display='none'" style="background:rgba(255,255,255,0.2);border:none;color:white;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem;">&#x2715;</button>
+    </div>
+    <!-- Body scrollable -->
+    <div style="overflow-y:auto;flex:1;padding:20px 22px;display:flex;flex-direction:column;gap:12px;">
+      <!-- Désignation + Catégorie -->
+      <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;">
+        <div>
+          <label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">D&#xe9;signation *</label>
+          <input id="inv-m-desc" placeholder="Description de l&#x2019;achat..." style="width:100%;padding:10px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.88rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);">
+        </div>
+        <div>
+          <label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">Cat&#xe9;gorie</label>
+          <select id="inv-m-cat" style="padding:10px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.84rem;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);"></select>
+        </div>
+      </div>
+      <!-- Lien produit catalogue -->
+      <div style="background:rgba(155,89,182,0.06);border:1.5px solid rgba(155,89,182,0.25);border-radius:9px;padding:10px 12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+          <label style="font-size:0.72rem;font-weight:700;color:#8e44ad;text-transform:uppercase;">&#x1f517; Lier &#xe0; un produit du catalogue (optionnel)</label>
+          <button type="button" onclick="window.invOpenNewProductModal()" title="Le produit recherché n'existe pas encore ? Ajoutez-le au catalogue." style="flex-shrink:0;padding:4px 10px;border:1.5px solid #8e44ad;border-radius:14px;background:transparent;color:#8e44ad;font-size:0.68rem;font-weight:800;cursor:pointer;white-space:nowrap;">&#x2795; Nouveau produit</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;">
+          <div>
+            <input id="inv-m-barcode" placeholder="&#x1f4f7; Code-barres..." oninput="window.invMBarcodeInput()" style="width:100%;padding:9px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.85rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);">
+          </div>
+          <div>
+            <select id="inv-m-produit" onchange="window.invMProductSelect()" style="width:100%;padding:9px 10px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.85rem;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);">
+              <option value="">&#x2014; Aucun (achat libre) &#x2014;</option>
+            </select>
+          </div>
+          <button type="button" id="inv-m-psearch-btn" onclick="window.invOpenProductSearch()" title="Rechercher l&#x2019;article dans le catalogue (nom, code-barres, n&#xb0;, cat&#xe9;gorie)" style="padding:0 14px;border:none;border-radius:8px;background:linear-gradient(135deg,#9b59b6,#8e44ad);color:#fff;font-weight:800;font-size:0.8rem;cursor:pointer;white-space:nowrap;box-shadow:0 3px 10px rgba(155,89,182,0.3);">&#x1f50d; Rechercher</button>
+        </div>
+        <div id="inv-m-produit-info" style="margin-top:6px;font-size:0.76rem;color:var(--gray,#888);min-height:16px;"></div>
+      </div>
+      <!-- Fournisseur + Quantité -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">&#x1f3e2; Fournisseur</label>
+          <input id="inv-m-fournisseur" placeholder="Fournisseur..." style="width:100%;padding:10px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.88rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);">
+        </div>
+        <div>
+          <label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">&#x1f4e6; Quantit&#xe9;</label>
+          <div style="display:flex;gap:6px;align-items:stretch;margin-bottom:6px;">
+            <input id="inv-m-qte" type="number" min="0" step="1" placeholder="12, 24..." oninput="window.invMCalcUnit()" style="flex:1;padding:10px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.88rem;box-sizing:border-box;min-width:0;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);">
+            <div id="inv-m-unit-toggle" style="display:flex;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;overflow:hidden;flex-shrink:0;">
+              <button type="button" data-unit="unit" onclick="window.invMSelectUnit(this)" style="padding:0 10px;border:none;background:#9b59b6;color:white;font-size:0.75rem;font-weight:800;cursor:pointer;">U</button>
+              <button type="button" data-unit="kg" onclick="window.invMSelectUnit(this)" style="padding:0 10px;border:none;background:var(--input-bg,#f5f5f5);color:#888;font-size:0.75rem;font-weight:700;cursor:pointer;border-left:1px solid var(--border-color,#e0e0e0);">Kg</button>
+              <button type="button" data-unit="pack" onclick="window.invMSelectUnit(this)" style="padding:0 10px;border:none;background:var(--input-bg,#f5f5f5);color:#888;font-size:0.75rem;font-weight:700;cursor:pointer;border-left:1px solid var(--border-color,#e0e0e0);">Pack</button>
+            </div>
+          </div>
+          <!-- Panel pack -->
+          <div id="inv-m-pack-row" style="display:none;background:rgba(155,89,182,0.06);border:1.5px solid rgba(155,89,182,0.25);border-radius:9px;padding:10px 12px;margin-bottom:4px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <span style="font-size:0.75rem;font-weight:700;color:#8e44ad;">&#x1f4e6; Configuration pack</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;">
+              <div>
+                <label style="font-size:0.68rem;color:var(--gray,#7f8c8d);display:block;margin-bottom:3px;">Nb de packs</label>
+                <input id="inv-m-nb-packs" type="number" min="1" step="1" value="1" placeholder="1" oninput="window.invMCalcPack()" style="width:100%;padding:8px 10px;border:1.5px solid rgba(155,89,182,0.3);border-radius:7px;font-size:0.92rem;font-weight:700;color:#8e44ad;box-sizing:border-box;text-align:center;background:var(--input-bg,#fff);">
+              </div>
+              <div style="font-size:1.2rem;color:var(--gray,#888);margin-top:14px;">&#x00d7;</div>
+              <div>
+                <label style="font-size:0.68rem;color:var(--gray,#7f8c8d);display:block;margin-bottom:3px;">Unit&#xe9;s par pack</label>
+                <input id="inv-m-pack-size" type="number" min="1" step="1" value="24" placeholder="24" oninput="window.invMCalcPack()" style="width:100%;padding:8px 10px;border:1.5px solid rgba(155,89,182,0.3);border-radius:7px;font-size:0.92rem;font-weight:700;color:#8e44ad;box-sizing:border-box;text-align:center;background:var(--input-bg,#fff);">
+                <div style="display:flex;gap:4px;margin-top:5px;flex-wrap:wrap;">
+                  <button type="button" onclick="window.invMPackPreset(6)"   style="flex:1;min-width:28px;padding:3px 4px;border:1px solid rgba(155,89,182,0.4);border-radius:5px;background:rgba(155,89,182,0.08);color:#8e44ad;font-size:0.68rem;font-weight:700;cursor:pointer;">&#x00d7;6</button>
+                  <button type="button" onclick="window.invMPackPreset(12)"  style="flex:1;min-width:28px;padding:3px 4px;border:1px solid rgba(155,89,182,0.4);border-radius:5px;background:rgba(155,89,182,0.08);color:#8e44ad;font-size:0.68rem;font-weight:700;cursor:pointer;">&#x00d7;12</button>
+                  <button type="button" onclick="window.invMPackPreset(24)"  style="flex:1;min-width:28px;padding:3px 4px;border:1px solid rgba(155,89,182,0.4);border-radius:5px;background:rgba(155,89,182,0.08);color:#8e44ad;font-size:0.68rem;font-weight:700;cursor:pointer;">&#x00d7;24</button>
+                  <button type="button" onclick="window.invMPackPreset(48)"  style="flex:1;min-width:28px;padding:3px 4px;border:1px solid rgba(155,89,182,0.4);border-radius:5px;background:rgba(155,89,182,0.08);color:#8e44ad;font-size:0.68rem;font-weight:700;cursor:pointer;">&#x00d7;48</button>
+                  <button type="button" onclick="window.invMPackPreset(100)" style="flex:1;min-width:28px;padding:3px 4px;border:1px solid rgba(155,89,182,0.4);border-radius:5px;background:rgba(155,89,182,0.08);color:#8e44ad;font-size:0.68rem;font-weight:700;cursor:pointer;">&#x00d7;100</button>
+                </div>
+              </div>
+            </div>
+            <div id="inv-m-pack-total" style="margin-top:8px;padding:6px 10px;background:rgba(155,89,182,0.1);border-radius:6px;font-size:0.78rem;font-weight:700;color:#8e44ad;text-align:center;">&#x2014;</div>
+          </div>
+          <!-- Prix unitaire calculé -->
+          <div id="inv-m-unit-calc" style="margin-top:4px;padding:6px 10px;background:rgba(155,89,182,0.06);border-radius:6px;text-align:center;min-height:28px;">
+            <span style="color:#bbb;font-size:0.82rem;">Saisir qt&#xe9; + montant</span>
+          </div>
+        </div>
+      </div>
+      <!-- Montant + Date -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">&#x1f4b6; Montant total (&#x20ac;) *</label>
+          <input id="inv-m-montant" type="number" step="0.01" min="0" placeholder="0.00" oninput="window.invMCalcUnit()" style="width:100%;padding:10px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.95rem;font-weight:700;color:#9b59b6;box-sizing:border-box;background:var(--input-bg,#fff);">
+        </div>
+        <div>
+          <label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">&#x1f4c5; Date</label>
+          <input id="inv-m-date" type="date" style="width:100%;padding:10px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.88rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);">
+        </div>
+      </div>
+      <!-- DLC -->
+      <div>
+        <label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">&#x1f4c6; DLC / DLUO</label>
+        <input id="inv-m-dlc" type="date" style="width:100%;max-width:220px;padding:10px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.88rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);">
+      </div>
+      <!-- Commentaire -->
+      <div>
+        <label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">&#x1f4ac; Commentaire</label>
+        <textarea id="inv-m-comment" rows="2" placeholder="Observations, notes..." style="width:100%;padding:10px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.84rem;box-sizing:border-box;resize:vertical;font-family:inherit;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);"></textarea>
+      </div>
+      <!-- Mode de paiement -->
+      <div>
+        <label style="font-size:0.72rem;font-weight:700;color:#7f8c8d;text-transform:uppercase;display:block;margin-bottom:8px;">&#x1f4b3; Mode de paiement *</label>
+        <div id="inv-m-pay-btns" style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" data-pay="comptant" onclick="window.invMSelectPay(this)" style="flex:1;min-width:90px;padding:8px 6px;border-radius:8px;border:2px solid var(--border-color,#ddd);background:var(--bg-card,#fff);color:var(--text-main,#2c3e50);cursor:pointer;font-size:0.75rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:1.1rem;">&#x1f4b5;</span>Comptant</button>
+          <button type="button" data-pay="cb" onclick="window.invMSelectPay(this)" style="flex:1;min-width:90px;padding:8px 6px;border-radius:8px;border:2px solid var(--border-color,#ddd);background:var(--bg-card,#fff);color:var(--text-main,#2c3e50);cursor:pointer;font-size:0.75rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:1.1rem;">&#x1f4b3;</span>CB</button>
+          <button type="button" data-pay="cheque" onclick="window.invMSelectPay(this)" style="flex:1;min-width:90px;padding:8px 6px;border-radius:8px;border:2px solid var(--border-color,#ddd);background:var(--bg-card,#fff);color:var(--text-main,#2c3e50);cursor:pointer;font-size:0.75rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:1.1rem;">&#x1f4c4;</span>Ch&#xe8;que</button>
+          <button type="button" data-pay="credit" onclick="window.invMSelectPay(this)" style="flex:1;min-width:90px;padding:8px 6px;border-radius:8px;border:2px solid var(--border-color,#ddd);background:var(--bg-card,#fff);color:var(--text-main,#2c3e50);cursor:pointer;font-size:0.75rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:1.1rem;">&#x1f504;</span>Cr&#xe9;dit</button>
+          <button type="button" data-pay="offert" onclick="window.invMSelectPay(this)" title="Article reçu gratuitement : il entre en stock sans dépense" style="flex:1;min-width:90px;padding:8px 6px;border-radius:8px;border:2px solid var(--border-color,#ddd);background:var(--bg-card,#fff);color:var(--text-main,#2c3e50);cursor:pointer;font-size:0.75rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:1.1rem;">&#x1f381;</span>Offert</button>
+        </div>
+        <!-- Champs crédit -->
+        <div id="inv-m-offert-row" style="display:none;margin-top:8px;background:rgba(22,160,133,0.07);border:1.5px solid rgba(22,160,133,0.35);border-radius:9px;padding:10px 12px;">
+          <div style="font-size:0.76rem;font-weight:800;color:#16a085;margin-bottom:6px;">&#x1f381; Article offert &#x2014; aucune d&#xe9;pense enregistr&#xe9;e</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;">
+            <div>
+              <label style="font-size:0.7rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">Valeur estim&#xe9;e (&#x20ac;, facultatif)</label>
+              <input id="inv-m-valeur" type="number" step="0.01" min="0" placeholder="ex. 24.00" style="width:100%;padding:9px 12px;border:1.5px solid rgba(22,160,133,0.5);border-radius:8px;font-size:0.88rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);">
+            </div>
+            <div style="font-size:0.7rem;color:var(--text-muted,#777);line-height:1.4;">Le stock du produit li&#xe9; augmente normalement ; son prix d&#x2019;achat n&#x2019;est pas modifi&#xe9;.</div>
+          </div>
+        </div>
+        <div id="inv-m-credit-row" style="display:none;margin-top:8px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">&#x1f4b0; Acompte (&#x20ac;)</label>
+              <input id="inv-m-acompte" type="number" step="0.01" min="0" placeholder="0.00" style="width:100%;padding:9px 12px;border:1.5px solid #e67e22;border-radius:8px;font-size:0.88rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);">
+            </div>
+            <div>
+              <label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">&#x1f4c5; &#xc9;ch&#xe9;ance</label>
+              <input id="inv-m-echeance" type="date" style="width:100%;padding:9px 12px;border:1.5px solid #e67e22;border-radius:8px;font-size:0.88rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Footer -->
+    <div style="padding:12px 22px;border-top:1px solid var(--border-color,#eee);display:flex;gap:8px;flex-shrink:0;">
+      <button onclick="document.getElementById('inv-add-modal').style.display='none'" style="flex:1;padding:10px;border:1.5px solid #ddd;border-radius:8px;background:#fff;color:#2c3e50;font-weight:700;cursor:pointer;">Annuler</button>
+      <button onclick="window.invModalSubmit()" style="flex:2;padding:10px;border:none;border-radius:8px;background:linear-gradient(135deg,#9b59b6,#8e44ad);color:white;font-weight:800;cursor:pointer;font-size:0.92rem;">&#x2705; Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale "Nouveau produit" — ouverte depuis le lien produit du catalogue de la modale Nouvel
+     Achat, quand l'article recherché n'existe pas encore dans covo_products (catalogue partagé). -->
+<div role="dialog" aria-modal="true" id="inv-newprod-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:20700;justify-content:center;align-items:center;padding:16px;">
+  <div style="background:var(--bg-card,#fff);border-radius:14px;width:100%;max-width:420px;box-shadow:0 24px 64px rgba(0,0,0,0.45);overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#9b59b6,#8e44ad);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;">
+      <div style="color:#fff;font-weight:800;font-size:0.95rem;">&#x2795; Nouveau produit au catalogue</div>
+      <button onclick="window.invCloseNewProductModal()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:0.95rem;">&#x2715;</button>
+    </div>
+    <div style="padding:18px 20px;display:flex;flex-direction:column;gap:10px;">
+      <div>
+        <label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">Nom *</label>
+        <input id="inv-np-name" placeholder="Nom du produit" style="width:100%;padding:9px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.85rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">Cat&#xe9;gorie</label>
+          <select id="inv-np-cat" style="width:100%;padding:9px 10px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.85rem;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);"></select>
+        </div>
+        <div>
+          <label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">Unit&#xe9;</label>
+          <select id="inv-np-unit" style="width:100%;padding:9px 10px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.85rem;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);">
+            <option value="unit">&#xc0; l'unit&#xe9;</option>
+            <option value="kg">Au poids (kg)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">Prix de vente (&#x20ac;) *</label>
+          <input id="inv-np-price" type="number" min="0" step="0.01" placeholder="0.00" style="width:100%;padding:9px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.85rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);">
+        </div>
+        <div>
+          <label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">Code-barres</label>
+          <input id="inv-np-barcode" placeholder="Optionnel" style="width:100%;padding:9px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.85rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);">
+        </div>
+      </div>
+      <div id="inv-np-error" style="font-size:0.76rem;color:#e74c3c;min-height:14px;"></div>
+      <div style="font-size:0.72rem;color:var(--gray,#999);">Le stock initial sera de 0 — il sera mis à jour automatiquement à l'enregistrement de cet achat.</div>
+    </div>
+    <div style="padding:12px 20px;border-top:1px solid var(--border-color,#eee);display:flex;gap:8px;">
+      <button onclick="window.invCloseNewProductModal()" style="flex:1;padding:10px;border:1.5px solid #ddd;border-radius:8px;background:#fff;color:#2c3e50;font-weight:700;cursor:pointer;">Annuler</button>
+      <button onclick="window.invCreateProductFromPurchase()" style="flex:2;padding:10px;border:none;border-radius:8px;background:linear-gradient(135deg,#9b59b6,#8e44ad);color:#fff;font-weight:800;cursor:pointer;font-size:0.88rem;">&#x2795; Cr&#xe9;er et lier &#xe0; cet achat</button>
+    </div>
+  </div>
+</div>
+
+<div role="dialog" aria-modal="true" id="inv-edit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);z-index:20650;justify-content:center;align-items:center;padding:16px;">
+  <div style="background:var(--bg-card,#fff);border-radius:16px;width:100%;max-width:660px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,0.4);overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#9b59b6,#8e44ad);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+      <div id="inv-edit-title" style="color:white;font-weight:800;font-size:1rem;">&#x270f;&#xfe0f; Modifier l&#x2019;achat</div>
+      <div id="inv-edit-summary" style="font-size:0.72rem;color:rgba(255,255,255,0.75);flex:1;text-align:right;margin:0 12px;"></div>
+      <button onclick="invCloseEdit()" style="background:rgba(255,255,255,0.2);border:none;color:white;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem;">&#x2715;</button>
+    </div>
+    <input type="hidden" id="inv-edit-id">
+    <div style="overflow-y:auto;flex:1;padding:20px 22px;display:flex;flex-direction:column;gap:12px;">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;">
+        <div><label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">D&#xe9;signation *</label>
+          <input id="inv-edit-desc" placeholder="Description..." style="width:100%;padding:10px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.88rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);"></div>
+        <div><label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">Cat&#xe9;gorie</label>
+          <select id="inv-edit-cat" style="padding:10px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.84rem;"></select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div><label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">&#x1f3e2; Fournisseur</label>
+          <input id="inv-edit-fournisseur" placeholder="Fournisseur..." style="width:100%;padding:10px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.88rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);"></div>
+        <div><label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">📦 Quantité</label>
+          <div style="display:flex;gap:6px;align-items:stretch;margin-bottom:6px;">
+            <input id="inv-edit-qte" type="number" min="0" step="0.001" oninput="invEditRecalcReste()" style="flex:1;padding:10px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.88rem;box-sizing:border-box;min-width:0;">
+            <div id="inv-edit-unit-toggle" style="display:flex;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;overflow:hidden;flex-shrink:0;">
+              <button type="button" data-unit="unit" onclick="window.invEditSelectUnit(this)" style="padding:0 10px;border:none;background:#9b59b6;color:white;font-size:0.75rem;font-weight:800;cursor:pointer;">U</button>
+              <button type="button" data-unit="kg" onclick="window.invEditSelectUnit(this)" style="padding:0 10px;border:none;background:var(--input-bg,#f5f5f5);color:#888;font-size:0.75rem;font-weight:700;cursor:pointer;border-left:1px solid var(--border-color,#e0e0e0);">Kg</button>
+              <button type="button" data-unit="pack" onclick="window.invEditSelectUnit(this)" style="padding:0 10px;border:none;background:var(--input-bg,#f5f5f5);color:#888;font-size:0.75rem;font-weight:700;cursor:pointer;border-left:1px solid var(--border-color,#e0e0e0);">Pack</button>
+            </div>
+          </div>
+          <!-- Panel pack édition -->
+          <div id="inv-edit-pack-row" style="display:none;background:rgba(155,89,182,0.06);border:1.5px solid rgba(155,89,182,0.25);border-radius:9px;padding:10px 12px;margin-bottom:4px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <span style="font-size:0.75rem;font-weight:700;color:#8e44ad;">📦 Configuration pack</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;">
+              <div>
+                <label style="font-size:0.68rem;color:var(--gray,#7f8c8d);display:block;margin-bottom:3px;">Nb de packs</label>
+                <input id="inv-edit-nb-packs" type="number" min="1" step="1" value="1" placeholder="1" oninput="window.invEditCalcPack()" style="width:100%;padding:8px 10px;border:1.5px solid rgba(155,89,182,0.3);border-radius:7px;font-size:0.92rem;font-weight:700;color:#8e44ad;box-sizing:border-box;text-align:center;background:var(--input-bg,#fff);">
+              </div>
+              <div style="font-size:1.2rem;color:var(--gray,#888);margin-top:14px;">×</div>
+              <div>
+                <label style="font-size:0.68rem;color:var(--gray,#7f8c8d);display:block;margin-bottom:3px;">Unités par pack</label>
+                <input id="inv-edit-pack-size" type="number" min="1" step="1" value="24" placeholder="24" oninput="window.invEditCalcPack()" style="width:100%;padding:8px 10px;border:1.5px solid rgba(155,89,182,0.3);border-radius:7px;font-size:0.92rem;font-weight:700;color:#8e44ad;box-sizing:border-box;text-align:center;background:var(--input-bg,#fff);">
+                <div style="display:flex;gap:4px;margin-top:5px;flex-wrap:wrap;">
+                  <button type="button" onclick="window.invEditPackPreset(6)"  style="flex:1;min-width:28px;padding:3px 4px;border:1px solid rgba(155,89,182,0.4);border-radius:5px;background:rgba(155,89,182,0.08);color:#8e44ad;font-size:0.68rem;font-weight:700;cursor:pointer;">×6</button>
+                  <button type="button" onclick="window.invEditPackPreset(12)" style="flex:1;min-width:28px;padding:3px 4px;border:1px solid rgba(155,89,182,0.4);border-radius:5px;background:rgba(155,89,182,0.08);color:#8e44ad;font-size:0.68rem;font-weight:700;cursor:pointer;">×12</button>
+                  <button type="button" onclick="window.invEditPackPreset(24)" style="flex:1;min-width:28px;padding:3px 4px;border:1px solid rgba(155,89,182,0.4);border-radius:5px;background:rgba(155,89,182,0.08);color:#8e44ad;font-size:0.68rem;font-weight:700;cursor:pointer;">×24</button>
+                  <button type="button" onclick="window.invEditPackPreset(48)" style="flex:1;min-width:28px;padding:3px 4px;border:1px solid rgba(155,89,182,0.4);border-radius:5px;background:rgba(155,89,182,0.08);color:#8e44ad;font-size:0.68rem;font-weight:700;cursor:pointer;">×48</button>
+                  <button type="button" onclick="window.invEditPackPreset(100)" style="flex:1;min-width:28px;padding:3px 4px;border:1px solid rgba(155,89,182,0.4);border-radius:5px;background:rgba(155,89,182,0.08);color:#8e44ad;font-size:0.68rem;font-weight:700;cursor:pointer;">×100</button>
+                </div>
+              </div>
+            </div>
+            <div id="inv-edit-pack-total" style="margin-top:8px;padding:6px 10px;background:rgba(155,89,182,0.1);border-radius:6px;font-size:0.78rem;font-weight:700;color:#8e44ad;text-align:center;">—</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div><label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">&#x1f4b6; Montant total (&#x20ac;) *</label>
+          <input id="inv-edit-montant" type="number" step="0.01" min="0" style="width:100%;padding:10px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.95rem;font-weight:700;color:#9b59b6;box-sizing:border-box;"></div>
+        <div><label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">&#x1f4c5; Date</label>
+          <input id="inv-edit-date" type="date" style="width:100%;padding:10px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.88rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);"></div>
+      </div>
+      <div><label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">&#x1f4c6; DLC / DLUO</label>
+        <input id="inv-edit-dlc" type="date" style="width:100%;max-width:220px;padding:10px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.88rem;box-sizing:border-box;"></div>
+      <div><label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">&#x1f4ac; Commentaire</label>
+        <textarea id="inv-edit-note" rows="2" placeholder="Observations..." style="width:100%;padding:10px 12px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.84rem;box-sizing:border-box;resize:vertical;font-family:inherit;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);"></textarea></div>
+      <div>
+        <label style="font-size:0.72rem;font-weight:700;color:#7f8c8d;text-transform:uppercase;display:block;margin-bottom:8px;">&#x1f4b3; Mode de paiement</label>
+        <div id="inv-edit-pay-btns" style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" data-pay="comptant" onclick="invEditSelectPay(this)" style="flex:1;min-width:90px;padding:8px 6px;border-radius:8px;border:2px solid var(--border-color,#ddd);background:var(--bg-card,#fff);color:var(--text-main,#2c3e50);cursor:pointer;font-size:0.75rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:1.1rem;">&#x1f4b5;</span>Comptant</button>
+          <button type="button" data-pay="cb" onclick="invEditSelectPay(this)" style="flex:1;min-width:90px;padding:8px 6px;border-radius:8px;border:2px solid var(--border-color,#ddd);background:var(--bg-card,#fff);color:var(--text-main,#2c3e50);cursor:pointer;font-size:0.75rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:1.1rem;">&#x1f4b3;</span>CB</button>
+          <button type="button" data-pay="cheque" onclick="invEditSelectPay(this)" style="flex:1;min-width:90px;padding:8px 6px;border-radius:8px;border:2px solid var(--border-color,#ddd);background:var(--bg-card,#fff);color:var(--text-main,#2c3e50);cursor:pointer;font-size:0.75rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:1.1rem;">&#x1f4c4;</span>Ch&#xe8;que</button>
+          <button type="button" data-pay="credit" onclick="invEditSelectPay(this)" style="flex:1;min-width:90px;padding:8px 6px;border-radius:8px;border:2px solid var(--border-color,#ddd);background:var(--bg-card,#fff);color:var(--text-main,#2c3e50);cursor:pointer;font-size:0.75rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:1.1rem;">&#x1f504;</span>Cr&#xe9;dit</button>
+          <button type="button" data-pay="offert" onclick="invEditSelectPay(this)" title="Article reçu gratuitement : il entre en stock sans dépense" style="flex:1;min-width:90px;padding:8px 6px;border-radius:8px;border:2px solid var(--border-color,#ddd);background:var(--bg-card,#fff);color:var(--text-main,#2c3e50);cursor:pointer;font-size:0.75rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:1.1rem;">&#x1f381;</span>Offert</button>
+        </div>
+        <div id="inv-edit-offert-row" style="display:none;margin-top:8px;background:rgba(22,160,133,0.07);border:1.5px solid rgba(22,160,133,0.35);border-radius:9px;padding:10px 12px;">
+          <div style="font-size:0.76rem;font-weight:800;color:#16a085;margin-bottom:6px;">&#x1f381; Article offert &#x2014; aucune d&#xe9;pense enregistr&#xe9;e</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;">
+            <div>
+              <label style="font-size:0.7rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">Valeur estim&#xe9;e (&#x20ac;, facultatif)</label>
+              <input id="inv-edit-valeur" type="number" step="0.01" min="0" placeholder="ex. 24.00" style="width:100%;padding:9px 12px;border:1.5px solid rgba(22,160,133,0.5);border-radius:8px;font-size:0.88rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);">
+            </div>
+            <div style="font-size:0.7rem;color:var(--text-muted,#777);line-height:1.4;">Le stock du produit li&#xe9; augmente normalement ; son prix d&#x2019;achat n&#x2019;est pas modifi&#xe9;.</div>
+          </div>
+        </div>
+        <div id="inv-edit-credit-row" style="display:none;margin-top:8px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div><label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">&#x1f4b0; Acompte (&#x20ac;)</label>
+              <input id="inv-edit-acompte" type="number" step="0.01" min="0" oninput="invEditRecalcReste()" style="width:100%;padding:9px 12px;border:1.5px solid #e67e22;border-radius:8px;font-size:0.88rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);"></div>
+            <div><label style="font-size:0.72rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;display:block;margin-bottom:4px;">&#x1f4c5; &#xc9;ch&#xe9;ance</label>
+              <input id="inv-edit-echeance" type="date" style="width:100%;padding:9px 12px;border:1.5px solid #e67e22;border-radius:8px;font-size:0.88rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);"></div>
+          </div>
+        </div>
+      </div>
+      <div id="inv-edit-pay-history" style="display:none;">
+        <label style="font-size:0.72rem;font-weight:700;color:#7f8c8d;text-transform:uppercase;display:block;margin-bottom:6px;">&#x1f4dd; Historique des paiements &amp; dettes</label>
+        <div id="inv-edit-pay-list" style="max-height:140px;overflow-y:auto;color:var(--text-main,#2c3e50);"></div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <input id="inv-edit-pay-amount" type="number" step="0.01" min="0" placeholder="Montant du paiement..." style="flex:1;padding:8px 10px;border:1.5px solid #27ae60;border-radius:7px;font-size:0.84rem;box-sizing:border-box;">
+          <button onclick="invEditAddPayment()" style="padding:8px 14px;background:linear-gradient(135deg,#27ae60,#229954);color:white;border:none;border-radius:7px;font-size:0.82rem;font-weight:700;cursor:pointer;">+ Paiement</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <input id="inv-edit-debt-amount" type="number" step="0.01" min="0" placeholder="Montant repris chez le fournisseur..." style="flex:1;padding:8px 10px;border:1.5px solid #e74c3c;border-radius:7px;font-size:0.84rem;box-sizing:border-box;">
+          <button onclick="invEditAddDebt()" style="padding:8px 14px;background:linear-gradient(135deg,#e74c3c,#c0392b);color:white;border:none;border-radius:7px;font-size:0.82rem;font-weight:700;cursor:pointer;white-space:nowrap;">+ Dette</button>
+        </div>
+        <input id="inv-edit-debt-note" type="text" placeholder="Motif (optionnel) : ex. 2 cartons suppl&#xe9;mentaires..." style="width:100%;margin-top:6px;padding:7px 10px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:7px;font-size:0.78rem;box-sizing:border-box;background:var(--input-bg,#fff);color:var(--text-main,#2c3e50);">
+      </div>
+      <div id="inv-edit-due-alert" style="display:none;"></div>
+    </div>
+    <div style="padding:12px 22px;border-top:1px solid var(--border-color,#eee);display:flex;gap:8px;flex-shrink:0;">
+      <button onclick="invDeleteFromEdit()" style="flex:0;background:none;border:1.5px solid #e74c3c;color:#e74c3c;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:700;" onmouseover="this.style.background='#e74c3c';this.style.color='white'" onmouseout="this.style.background='none';this.style.color='#e74c3c'">&#x1f5d1;&#xfe0f;</button>
+      <button onclick="invCloseEdit()" style="flex:1;padding:10px;border:1.5px solid #ddd;border-radius:8px;background:#fff;color:#2c3e50;font-weight:700;cursor:pointer;">Annuler</button>
+      <button onclick="invSaveEdit()" style="flex:2;padding:10px;border:none;border-radius:8px;background:linear-gradient(135deg,#9b59b6,#8e44ad);color:white;font-weight:800;cursor:pointer;font-size:0.92rem;">&#x1f4be; Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div role="dialog" aria-modal="true" id="inv-cat-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:20700;justify-content:center;align-items:center;">
+    <div style="background:var(--bg-card,#fff);border-radius:16px;width:92%;max-width:460px;max-height:85vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,0.35);animation:adminWelcomeIn 0.3s ease;">
+        <!-- Header -->
+        <div style="background:linear-gradient(135deg,#9b59b6,#8e44ad);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+            <h3 style="margin:0;color:white;font-size:1rem;font-weight:700;">⚙️ Gérer les catégories</h3>
+            <button onclick="invCloseCatModal()" style="background:rgba(255,255,255,0.2);border:none;color:white;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem;">✕</button>
+        </div>
+        <!-- Liste catégories -->
+        <div role="dialog" aria-modal="true" id="inv-cat-modal-list" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px;"></div>
+        <!-- Ajouter nouvelle catégorie -->
+        <div style="padding:14px 16px;border-top:1px solid var(--border-color,#e0e0e0);background:var(--input-bg,#f8f9fa);flex-shrink:0;">
+            <div style="font-size:0.75rem;font-weight:700;color:var(--gray,#7f8c8d);text-transform:uppercase;margin-bottom:8px;">➕ Nouvelle catégorie</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <input id="inv-new-cat-icon" placeholder="🏷️" maxlength="4" style="width:46px;padding:8px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:1.1rem;text-align:center;background:var(--bg-card,#fff);" title="Emoji de la catégorie">
+                <input id="inv-new-cat-label" placeholder="Nom de la catégorie..." style="flex:1;padding:8px 11px;border:1.5px solid var(--border-color,#e0e0e0);border-radius:8px;font-size:0.88rem;background:var(--bg-card,#fff);color:var(--text-main,#2c3e50);"
+                    onkeydown="if(event.key==='Enter')invAddCat();">
+                <button onclick="invAddCat()" style="background:linear-gradient(135deg,#9b59b6,#8e44ad);color:white;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;white-space:nowrap;font-size:0.85rem;">➕ Ajouter</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODALE PREVISUALISATION IMPORT CSV (nouvelle — corrige une fonctionnalite absente de COVO Pro) ===== -->
+<div role="dialog" aria-modal="true" id="inv-import-preview-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);z-index:20800;justify-content:center;align-items:center;padding:16px;">
+  <div style="background:var(--bg-card,#fff);border-radius:16px;width:100%;max-width:640px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,0.4);overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#3498db,#2980b9);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+      <div style="color:white;font-weight:800;font-size:1rem;">📥 Prévisualisation import CSV</div>
+      <button onclick="document.getElementById('inv-import-preview-modal').style.display='none'" style="background:rgba(255,255,255,0.2);border:none;color:white;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem;">✕</button>
+    </div>
+    <div style="overflow-y:auto;flex:1;padding:18px 20px;color:var(--text-main,#2c3e50);">
+      <div id="inv-imp-stats"></div>
+      <div id="inv-imp-actions"></div>
+      <div id="inv-imp-list"></div>
+      <div id="inv-imp-errors"></div>
+    </div>
+    <div style="padding:12px 22px;border-top:1px solid var(--border-color,#eee);display:flex;gap:8px;flex-shrink:0;">
+      <button onclick="document.getElementById('inv-import-preview-modal').style.display='none'" style="flex:1;padding:10px;border:1.5px solid #ddd;border-radius:8px;background:#fff;color:#2c3e50;font-weight:700;cursor:pointer;">Annuler</button>
+      <button id="inv-imp-btn-confirm" onclick="invConfirmImport()" style="flex:2;padding:10px;border:none;border-radius:8px;background:linear-gradient(135deg,#3498db,#2980b9);color:white;font-weight:800;cursor:pointer;font-size:0.92rem;">✅ Importer</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/04-investissement-pro-module-co.1d51da415d.js"></script>
+</body>
+</html>
+<script src="js/05-approvisionnement-pro-mode-p.bc67c9708f.js"></script>
+<script>
+/* 📦 Version de l'application (ajoutée automatiquement à chaque mise à jour de la suite COVO)
+   • petite mention « v79 » en bas à gauche ; un clic affiche les détails
+   • la version utilisée sur cet appareil est notée (covo_app_versions) pour le rapport de COVO Pro
+   • COVO Pro : rapport « 📦 Versions de la suite » (version en ligne de chaque satellite, nouveautés, mises à jour à faire) */
+(function () {
+    'use strict';
+    if (window.COVO_VERSION) return;
+    var ME = { app: 'appro', name: 'Approvisionnement Pro', v: '79', date: '2026-11-30', maj: 'MAJ-80' };
+    window.COVO_VERSION = ME;
+    var MAN = {};            // copie du manifeste au moment de la mise à jour (sert hors ligne)
+    var URL_MAN = '../versions.json';
+    function $(id) { return document.getElementById(id); }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function J(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+    function fd(s) { var d = new Date(s); return isNaN(d) ? String(s || '—') : d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }); }
+    // version utilisée sur cet appareil
+    try { var seen = J('covo_app_versions', {}) || {}; var prev = seen[ME.app]; seen[ME.app] = { v: ME.v, date: ME.date, at: new Date().toISOString(), name: ME.name }; localStorage.setItem('covo_app_versions', JSON.stringify(seen)); if (prev && prev.v !== ME.v) ME.updatedFrom = prev.v; } catch (e) {}
+
+    function css() {
+        if ($('cver-css')) return;
+        var s = document.createElement('style'); s.id = 'cver-css';
+        s.textContent = '#cver-badge{position:fixed;left:78px;bottom:10px;z-index:2147480000;font:700 10.5px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:4px 7px;border-radius:7px;border:1px solid rgba(127,127,127,.3);background:rgba(255,255,255,.82);color:#475569;cursor:pointer;opacity:.75;backdrop-filter:blur(4px)}#cver-badge:hover{opacity:1}#cver-badge.new{background:#7c3aed;color:#fff;border-color:#7c3aed;opacity:1}'
+            + 'body.dark-mode #cver-badge{background:rgba(15,23,42,.8);color:#cbd5e1}@media print{#cver-badge{display:none!important}}'
+            + '#cver-ov{position:fixed;inset:0;z-index:2147481200;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:14px;font-family:inherit}'
+            + '#cver-box{background:var(--bg-card,#fff);color:var(--text-main,#0f172a);width:min(820px,100%);max-height:92vh;display:flex;flex-direction:column;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.4);overflow:hidden}'
+            + '#cver-box .hd{display:flex;align-items:center;gap:10px;padding:14px 18px;background:linear-gradient(135deg,#312e81,#7c3aed);color:#fff}#cver-box .hd b{font-size:1.05rem}#cver-box .hd small{display:block;opacity:.85;font-size:.74rem}#cver-box .hd button{margin-left:auto;border:none;background:rgba(255,255,255,.18);color:#fff;border-radius:9px;width:32px;height:32px;cursor:pointer}'
+            + '#cver-bd{padding:14px 18px;overflow:auto}#cver-bd table{width:100%;border-collapse:collapse;font-size:.82rem}#cver-bd th{text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.3px;color:var(--text-muted,#64748b);padding:7px 8px;border-bottom:1px solid var(--border-color,#e5e7eb)}#cver-bd td{padding:8px;border-bottom:1px solid var(--border-color,#eef2f7);vertical-align:top}'
+            + '.cver-ok{color:#15803d;font-weight:800}.cver-up{color:#b45309;font-weight:800}.cver-na{color:#64748b}.cver-pill{display:inline-block;padding:2px 8px;border-radius:20px;font-weight:900;font-size:.76rem;background:rgba(124,58,237,.12);color:#6d28d9}'
+            + '.cver-log{margin-top:14px}.cver-log h4{margin:0 0 6px;font-size:.86rem}.cver-log div{font-size:.8rem;padding:6px 0;border-top:1px dashed var(--border-color,#e5e7eb);line-height:1.45}.cver-log b{color:#6d28d9}';
+        document.head.appendChild(s);
+    }
+    function badge() {
+        if (!document.body) return setTimeout(badge, 300);
+        css(); if ($('cver-badge')) return;
+        var b = document.createElement('button'); b.type = 'button'; b.id = 'cver-badge';
+        b.textContent = 'v' + ME.v; b.title = ME.name + ' — version ' + ME.v + ' du ' + fd(ME.date) + (ME.app === 'app' ? ' · cliquer : versions de toute la suite' : '');
+        if (ME.updatedFrom) { b.classList.add('new'); b.textContent = '🆕 v' + ME.v; }
+        b.addEventListener('click', function () { b.classList.remove('new'); b.textContent = 'v' + ME.v; report(); });
+        document.body.appendChild(b);
+        if (ME.updatedFrom) try { setTimeout(function () { showScanToast('🆕 ' + ME.name + ' mis à jour : v' + ME.updatedFrom + ' → v' + ME.v, 'success'); }, 2500); } catch (e) {}
+    }
+    function loadMan() {
+        return fetch(URL_MAN + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) { return { m: m, online: true }; })
+            .catch(function () { return { m: MAN, online: false }; });
+    }
+    function report() {
+        css(); var o = $('cver-ov'); if (o) o.remove();
+        o = document.createElement('div'); o.id = 'cver-ov';
+        o.innerHTML = '<div id="cver-box"><div class="hd"><span style="font-size:1.5rem">📦</span><div><b>' + (ME.app === 'app' ? 'Versions de la suite COVO' : esc(ME.name) + ' — version') + '</b><small>Mis à jour automatiquement à chaque nouvelle version</small></div><button type="button" data-x="1" aria-label="Fermer">✕</button></div><div id="cver-bd">⏳ Lecture des versions en ligne…</div></div>';
+        document.body.appendChild(o);
+        o.addEventListener('click', function (e) { if (e.target === o || e.target.closest('[data-x]')) o.remove(); if (e.target.closest('[data-reload]')) location.reload(); });
+        loadMan().then(function (r) {
+            var m = r.m || {}, A = m.apps || {}, seen = J('covo_app_versions', {}) || {}, bd = $('cver-bd'); if (!bd) return;
+            var mine = A[ME.app], h = '';
+            if (mine && mine.v !== ME.v) h += '<div style="padding:10px 12px;border-radius:11px;background:rgba(245,158,11,.12);color:#92400e;font-weight:700;margin-bottom:12px">🔄 Une version plus récente de ' + esc(ME.name) + ' est en ligne (v' + esc(mine.v) + ', vous utilisez v' + esc(ME.v) + '). <button type="button" data-reload="1" style="margin-left:8px;border:none;border-radius:8px;padding:6px 11px;font-weight:800;background:#b45309;color:#fff;cursor:pointer">Recharger</button></div>';
+            h += '<div style="font-size:.8rem;margin-bottom:10px;color:var(--text-muted,#64748b)">' + (r.online ? '🌐 Versions publiées en ligne' : '📴 Hors ligne : versions connues lors de la dernière mise à jour') + ' · suite <span class="cver-pill">' + esc(m.suite || ME.maj) + '</span> du ' + esc(fd(m.built || ME.date)) + '</div>';
+            if (ME.app === 'app') {
+                var keys = Object.keys(A).sort(function (a, b) { return (A[a].order != null ? A[a].order : 99) - (A[b].order != null ? A[b].order : 99); });
+                h += '<table><thead><tr><th>Application</th><th>Version en ligne</th><th>Sur cet appareil</th><th>Dernière nouveauté</th></tr></thead><tbody>'
+                    + keys.map(function (k) {
+                        var a = A[k], s = seen[k], st = !s ? '<span class="cver-na">jamais ouverte ici</span>' : s.v === a.v ? '<span class="cver-ok">✅ v' + esc(s.v) + ' à jour</span>' : '<span class="cver-up">🔄 v' + esc(s.v) + ' — à recharger</span>';
+                        return '<tr><td><b>' + esc(a.name) + '</b></td><td><span class="cver-pill">v' + esc(a.v) + '</span><br><small style="color:var(--text-muted,#64748b)">' + esc(fd(a.date)) + '</small></td><td>' + st + '</td><td style="font-size:.78rem">' + esc(a.note || '—') + '</td></tr>';
+                    }).join('') + '</tbody></table>'
+                    + '<div style="font-size:.74rem;color:var(--text-muted,#64748b);margin-top:8px">« À recharger » : l’application a été ouverte sur cet appareil dans une version plus ancienne — ouvrez-la et appuyez sur Ctrl + F5 (ou fermez/rouvrez l’application installée).</div>';
+            } else {
+                h += '<div style="font-size:.9rem"><b>' + esc(ME.name) + '</b> — version <span class="cver-pill">v' + esc(ME.v) + '</span> du ' + esc(fd(ME.date)) + '</div>';
+            }
+            var log = (m.changes || []).filter(function (c) { return ME.app === 'app' || (c.apps || []).indexOf(ME.app) >= 0; }).slice(0, 12);
+            if (log.length) h += '<div class="cver-log"><h4>📝 Nouveautés' + (ME.app === 'app' ? ' de la suite' : '') + '</h4>' + log.map(function (c) { return '<div><b>v' + esc(c.maj) + '</b> · ' + esc(fd(c.date)) + ' — ' + esc(c.text) + (ME.app === 'app' && c.apps ? ' <small style="color:var(--text-muted,#64748b)">(' + esc(c.apps.map(function (k) { return (A[k] && A[k].name) || k; }).join(', ')) + ')</small>' : '') + '</div>'; }).join('') + '</div>';
+            bd.innerHTML = h;
+        });
+    }
+    window.covoVersionReport = report;
+    // COVO Pro : signale une fois les satellites mis à jour depuis la dernière consultation
+    if (ME.app === 'app') setTimeout(function () {
+        loadMan().then(function (r) {
+            if (!r.online || !r.m || !r.m.apps) return;
+            var k = 'covo_versions_seen', last = J(k, {}) || {}, A = r.m.apps, nw = [];
+            Object.keys(A).forEach(function (a) { if (a !== 'app' && last[a] && last[a] !== A[a].v) nw.push(A[a].name + ' v' + A[a].v); if (!last[a]) last[a] = A[a].v; });
+            if (nw.length) { try { showScanToast('📦 Nouvelle version : ' + nw.join(', ') + ' — cliquez sur « v' + ME.v + ' » en bas à gauche', 'info'); } catch (e) {} var b = $('cver-badge'); if (b) { b.classList.add('new'); } }
+            Object.keys(A).forEach(function (a) { last[a] = A[a].v; });
+            try { localStorage.setItem(k, JSON.stringify(last)); } catch (e) {}
+        });
+    }, 8000);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', badge); else badge();
+})();
+</script>

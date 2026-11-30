@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>COVO Pro — Google</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+:root{--bg:#0b0f17;--card:#111827;--ink:#e2e8f0;--mute:#94a3b8;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,"Segoe UI",sans-serif;padding:18px}
+h1{font-size:1.2rem;margin:0 0 2px}.sub{color:var(--mute);margin:0 0 12px;font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:11px}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}.n{width:28px;height:28px;border-radius:50%;background:#1f6fd0;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}.n.ok{background:#059669}
+.hd b{font-size:1rem}p{color:var(--mute);margin:0 0 8px}ol{margin:0 0 8px;padding-left:20px}ol li{margin:3px 0}ol b{color:#fff}
+label{display:block;font-weight:700;font-size:.78rem;color:var(--mute);margin:9px 0 4px}
+input[type=text]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1220;color:#fff;font:13px ui-monospace,Consolas,monospace}
+button{width:100%;margin-top:10px;border:none;border-radius:12px;padding:12px;font:800 14px system-ui,"Segoe UI",sans-serif;cursor:pointer;color:#fff;background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+button.g{background:linear-gradient(135deg,#10b981,#047857)}button.f{background:rgba(255,255,255,.08);color:#cbd5e1}button.r{background:rgba(239,68,68,.14);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+button:disabled{opacity:.55;cursor:wait}.row{display:flex;gap:8px}.row button{flex:1}
+.st{margin-top:9px;font-weight:700;min-height:20px;white-space:pre-line}.ok{color:#34d399}.err{color:#fca5a5}
+.box{margin-top:9px;border-radius:12px;padding:10px 12px;font-size:.84rem;line-height:1.45}.box.e{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fecaca}.box.w{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);color:#fcd34d}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.08);font-size:.76rem;color:#cbd5e1}
+details{margin-top:8px;color:var(--mute);font-size:.84rem}summary{cursor:pointer;color:#93c5fd;font-weight:700}details li{margin:5px 0}details b{color:#fff}
+pre{white-space:pre-wrap;background:#0b1220;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:220px;overflow:auto;font-size:.74rem;color:#cbd5e1}
+.hide{display:none}
+</style></head><body>
+<h1>☁️ COVO Pro Windows × Google</h1>
+<p class="sub">Adresse du site : <span class="chip" id="base">…</span> · Vérifications dans : <span class="chip" id="br">…</span> · Raccourci de cette fenêtre : <span class="chip">Ctrl + Maj + G</span></p>
+
+<div class="card">
+  <div class="hd"><span class="n" id="n1">1</span><b>Associer avec Google Chrome</b></div>
+  <p>Récupère votre compte Google et vos données COVO présentes dans Chrome.</p>
+  <button class="g" id="pair" type="button">🔗 Associer avec Google Chrome</button>
+  <div class="row hide" id="pairWait"><button class="f" id="pairStop" type="button">✕ Annuler</button><button class="f" id="paste" type="button">📋 Coller le code copié dans Chrome</button></div>
+  <div class="st" id="st1" aria-live="polite"></div>
+</div>
+
+<div class="card">
+  <div class="hd"><span class="n" id="n2">2</span><b>Connexion Google Drive</b></div>
+  <div class="box w hide" id="licBox" style="background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.4);color:#a7f3d0">🔑 <b>Identifiant fourni par Licence Pro</b> (<span id="licId"></span>) : rien à saisir, cliquez simplement « Se connecter ». <a href="#" id="own" style="color:#93c5fd">Utiliser un autre identifiant</a></div>
+  <div id="manual">
+  <ol>
+    <li>console.cloud.google.com → choisissez le <b>projet de COVO Pro</b> (celui de votre Client ID actuel).</li>
+    <li><b>API et services → Identifiants → + Créer des identifiants → ID client OAuth</b>.</li>
+    <li>Type : <b>Application de bureau</b> (pas « Application Web ») → Créer → <b>Télécharger JSON</b>.</li>
+    <li><b>Écran de consentement OAuth → Publier l’application</b> (« En production »), ou ajoutez votre Gmail dans « Utilisateurs test ».</li>
+  </ol>
+  <button class="f" id="pick" type="button">📄 Importer le fichier JSON téléchargé</button><input id="file" type="file" accept=".json,application/json" hidden>
+  <label for="id">ID client</label><input type="text" id="id" autocomplete="off" spellcheck="false" placeholder="….apps.googleusercontent.com">
+  <label for="sec">Code secret du client</label><input type="text" id="sec" autocomplete="off" spellcheck="false" placeholder="GOCSPX-…">
+  </div>
+  <button id="go" type="button">🔐 Se connecter</button>
+  <button class="f hide" id="stop" type="button">✕ Annuler l’attente</button>
+  <div class="st" id="st2" aria-live="polite"></div>
+  <div class="box e hide" id="err"></div>
+  <details><summary>Chrome affiche une erreur Google ? Voici la solution</summary><ul>
+    <li><b>Erreur 400 : redirect_uri_mismatch</b> → vous avez utilisé un client « Application Web ». Créez un client <b>Application de bureau</b> et importez son JSON.</li>
+    <li><b>Erreur 401 : invalid_client / deleted_client</b> → client supprimé ou mal copié : re-téléchargez le JSON.</li>
+    <li><b>Accès bloqué : … n’a pas terminé la procédure de validation</b> (403 access_denied) → console → Écran de consentement OAuth → ajoutez votre Gmail dans <b>Utilisateurs test</b>, ou <b>Publier l’application</b>.</li>
+    <li><b>Google n’a pas validé cette application</b> → cliquez <b>Paramètres avancés → Accéder à COVO (non sécurisé)</b> : c’est votre propre application.</li>
+    <li><b>Ce site est inaccessible / 127.0.0.1 a refusé la connexion</b> → le logiciel était fermé ou l’attente annulée : relancez « Se connecter ».</li>
+    <li><b>Le mauvais compte Google s’affiche</b> → choisissez « Utiliser un autre compte » dans la page Google.</li>
+  </ul></details>
+</div>
+
+<div class="card">
+  <div class="hd"><span class="n" style="background:#475569">?</span><b>Dépannage</b></div>
+  <div class="row"><button class="f" id="diag" type="button">🩺 Diagnostic</button><button class="f" id="copy" type="button">📋 Copier le diagnostic</button></div>
+  <pre class="hide" id="diagOut"></pre>
+  <div class="row"><button class="r" id="rg" type="button">♻️ Réinitialiser la connexion Google</button><button class="r" id="ra" type="button">🧨 Tout réinitialiser</button></div>
+  <p style="margin-top:8px;font-size:.78rem">« Réinitialiser la connexion Google » efface seulement les identifiants Google de ce PC. « Tout réinitialiser » efface aussi les données du logiciel (elles restent dans Chrome et sur Drive) puis redémarre.</p>
+</div>
+<script>
+const $ = (i) => document.getElementById(i), show = (el, on) => el.classList.toggle('hide', !on);
+let kind = '', ownMode = false;
+function refresh() {
+  return covoSetup.info().then(i => {
+    $('base').textContent = i.base; $('br').textContent = i.browser || 'navigateur';
+    $('go').textContent = '🔐 Se connecter avec ' + (i.browser === 'Google Chrome' ? 'Google Chrome' : 'le navigateur');
+    const g = i.google || {};
+    $('n1').className = 'n' + ((g.hint || g.email) ? ' ok' : ''); $('n1').textContent = (g.hint || g.email) ? '✓' : '1';
+    $('n2').className = 'n' + (g.connected ? ' ok' : ''); $('n2').textContent = g.connected ? '✓' : '2';
+    const lic = g.fromLicence && g.configured; show($('licBox'), lic && !ownMode); show($('manual'), !lic || ownMode); if (lic) $('licId').textContent = g.clientId;
+    if (g.connected) { $('st2').className = 'st ok'; $('st2').textContent = '✅ Google Drive connecté' + (g.email ? ' : ' + g.email : '') + ' — sauvegardes automatiques actives.'; }
+  });
+}
+refresh();
+function pairDone(r) {
+  show($('pairWait'), false); $('pair').disabled = false;
+  if (r && r.ok) { $('st1').className = 'st ok'; $('st1').textContent = '✅ Associé' + (r.email ? ' : ' + r.email : '') + (r.imported ? ' — ' + (r.products || 0) + ' produits et vos données importés.' : r.kept ? ' — données du logiciel conservées.' : '.'); refresh(); }
+  else if (r && r.error !== 'annulé') { $('st1').className = 'st err'; $('st1').textContent = '❌ ' + ((r && r.error) || 'Association non terminée.'); }
+  else { $('st1').className = 'st'; $('st1').textContent = ''; }
+}
+let pasted = false;
+$('pair').onclick = async () => {
+  $('pair').disabled = true; show($('pairWait'), true); $('st1').className = 'st';
+  $('st1').textContent = '⏳ Dans Chrome, cliquez « Associer avec mes données ».\nSi rien ne se passe : cliquez « Copier le code pour COVO Windows » dans Chrome, puis « 📋 Coller » ici.';
+  pasted = false; const r = await covoSetup.pair(); if (!pasted) pairDone(r);
+};
+$('pairStop').onclick = () => covoSetup.pairCancel();
+$('paste').onclick = async () => { const r = await covoSetup.pairPaste(); if (r && r.ok) { pasted = true; covoSetup.pairCancel(); } pairDone(r && r.ok ? r : { error: r && r.error }); if (!(r && r.ok)) { show($('pairWait'), true); $('pair').disabled = true; } };
+$('pick').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const f = $('file').files[0]; if (!f) return; show($('err'), false);
+  try {
+    const j = JSON.parse(await f.text()); const c = j.installed || j.web || j; if (!c.client_id) throw 0;
+    kind = j.installed ? 'installed' : j.web ? 'web' : '';
+    $('id').value = c.client_id; $('sec').value = c.client_secret || '';
+    if (kind === 'web') { $('err').innerHTML = '⚠️ Ce fichier est celui d’un client <b>« Application Web »</b> (celui de COVO Pro dans Chrome). Pour le logiciel, créez un <b>second</b> client de type <b>« Application de bureau »</b> dans le même projet, puis importez son JSON.'; show($('err'), true); $('st2').textContent = ''; }
+    else { $('st2').className = 'st ok'; $('st2').textContent = '📄 Fichier lu' + (kind === 'installed' ? ' : client « Application de bureau » ✓' : '') + '.'; }
+  } catch (e) { $('st2').className = 'st err'; $('st2').textContent = 'Fichier non reconnu : prenez le JSON téléchargé depuis l’ID client Google.'; }
+};
+$('own').onclick = (e) => { e.preventDefault(); ownMode = true; refresh(); };
+$('go').onclick = async () => {
+  const id = $('id').value.trim(), sec = $('sec').value.trim(); show($('err'), false);
+  if (!$('licBox').classList.contains('hide') && !id) { $('go').disabled = true; $('st2').className = 'st'; $('st2').textContent = '⏳ Choisissez votre compte dans la page Google ouverte dans Chrome, puis « Continuer ».'; const r = await covoSetup.connect({}); $('go').disabled = false; if (r && (r.ok || r.access_token)) refresh(); else { $('st2').className = 'st err'; $('st2').textContent = '❌ Connexion non terminée.'; $('err').textContent = (r && r.error_description) || 'Erreur inconnue : cliquez « Diagnostic ».'; show($('err'), true); } return; }
+  if (!/\.apps\.googleusercontent\.com$/.test(id) || !sec) { $('st2').className = 'st err'; $('st2').textContent = 'Importez le fichier JSON, ou vérifiez l’ID client et le code secret.'; return; }
+  $('go').disabled = true; show($('stop'), true); $('st2').className = 'st'; $('st2').textContent = '⏳ Vérification du client auprès de Google…';
+  setTimeout(() => { if ($('go').disabled) $('st2').textContent = '⏳ Choisissez votre compte dans la page Google ouverte dans Chrome, puis « Continuer » / « Autoriser ».'; }, 1500);
+  const r = await covoSetup.connect({ clientId: id, clientSecret: sec, kind }); $('go').disabled = false; show($('stop'), false);
+  if (r && (r.ok || r.access_token)) { show($('err'), false); refresh(); }
+  else { $('st2').className = 'st err'; $('st2').textContent = '❌ Connexion non terminée.'; $('err').textContent = (r && r.error_description) || 'Erreur inconnue : cliquez « Diagnostic ».'; show($('err'), true); }
+};
+$('stop').onclick = () => covoSetup.cancel();
+$('diag').onclick = async () => { const t = await covoSetup.diag(); $('diagOut').textContent = t; show($('diagOut'), true); };
+$('copy').onclick = async () => { const t = $('diagOut').textContent || await covoSetup.diag(); await covoSetup.copy(t); $('copy').textContent = '✅ Copié — collez-le dans votre message'; setTimeout(() => $('copy').textContent = '📋 Copier le diagnostic', 3000); };
+$('rg').onclick = async () => { const r = await covoSetup.reset('google'); if (r && r.ok) { $('id').value = ''; $('sec').value = ''; kind = ''; show($('err'), false); $('st2').className = 'st ok'; $('st2').textContent = '♻️ Connexion Google réinitialisée : recommencez l’étape 2.'; refresh(); } };
+$('ra').onclick = () => covoSetup.reset('all');
+</script></body></html>
