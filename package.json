@@ -1,0 +1,84 @@
+{
+  "name": "covo-pro-desktop",
+  "version": "1.4.0",
+  "description": "COVO Pro et ses satellites — version Windows",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never",
+    "release": "electron-builder --win nsis --publish always"
+  },
+  "keywords": [],
+  "author": "ALIANDpro",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "productName": "COVO Pro",
+  "build": {
+    "appId": "fr.covo.pro",
+    "productName": "COVO Pro",
+    "copyright": "ALIANDpro",
+    "files": [
+      "src/**/*",
+      "config.default.json",
+      "build/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "content",
+        "to": "content"
+      }
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "COVO-Pro-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "COVO Pro",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "differentialPackage": true,
+      "artifactName": "COVO-Pro-Setup.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "aliand0810",
+        "repo": "covo-pro-desktop",
+        "releaseType": "release"
+      }
+    ],
+    "portable": {
+      "artifactName": "COVO-Pro-Portable.${ext}"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "6.3.9"
+  }
+}

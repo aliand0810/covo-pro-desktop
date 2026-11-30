@@ -1,0 +1,31 @@
+# Fabrique l'installateur Windows (COVO-Pro-Setup-x.y.z.exe) sur un vrai Windows de GitHub
+# et le publie dans « Releases » : les PC déjà installés le récupèrent tout seuls (en différentiel).
+# Déclenchement : pousser une étiquette de version (ex. v1.0.1) ou bouton « Run workflow ».
+name: Installateur Windows
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Installateur + publication
+        run: npx electron-builder --win --x64 --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: COVO-Pro-Setup
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
