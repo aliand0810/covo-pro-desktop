@@ -1,6 +1,6 @@
 {
   "name": "covo-pro-desktop",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "COVO Pro et ses satellites — version Windows",
   "main": "src/main.js",
   "scripts": {
