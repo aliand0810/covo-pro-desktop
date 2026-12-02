@@ -90,6 +90,19 @@ function winOpts(extra) {
 let firstZoomShown = false;
 function wc0(w) { return w.webContents; }
 function decorate(win) {
+    // 💡 Bande LED (Web Bluetooth) : Electron n'a pas de fenêtre de choix d'appareil → on choisit la bande LED_BLE… (ou on propose la liste)
+    win.webContents.on('select-bluetooth-device', (event, devices, callback) => {
+        event.preventDefault();
+        const led = devices.find(d => /^LED/i.test(d.deviceName || ''));
+        if (led) { clearTimeout(win._btT); win._btT = 0; return callback(led.deviceId); }
+        if (!win._btT) win._btT = setTimeout(() => {           // aucune bande trouvée en 8 s : choix manuel parmi les appareils vus
+            win._btT = 0; const L = (win._btList || []).filter(d => d.deviceName);
+            if (!L.length) return callback('');
+            const r = dialog.showMessageBoxSync(win, { type: 'question', title: 'Bande LED', message: 'Choisissez la bande LED', buttons: L.slice(0, 8).map(d => d.deviceName).concat(['Annuler']), cancelId: Math.min(L.length, 8) });
+            callback(r < Math.min(L.length, 8) ? L[r].deviceId : '');
+        }, 8000);
+        win._btList = devices;
+    });
     wins.add(win);
     win.on('closed', () => wins.delete(win));
     wc0(win).on('did-finish-load', () => applyZoom(win, CFG.zoom == null && !firstZoomShown ? (firstZoomShown = true, 'first') : false));
