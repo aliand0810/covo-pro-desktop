@@ -21,6 +21,7 @@ const { log, recent, file: logFile } = require('./log');
 
 if (process.env.COVO_USERDATA) app.setPath('userData', process.env.COVO_USERDATA);   // tests
 const CFG = cfgMod.load();
+const AUTOSTART = process.argv.includes('--autostart');            // lancé par Windows à l'ouverture de session → plein écran
 site.set([CFG.base, ...(CFG.aliases || [])]);     // adresse actuelle du site + anciennes adresses
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
 const GIS_SHIM = fs.readFileSync(path.join(__dirname, 'gis-shim.js'), 'utf8');
@@ -95,6 +96,7 @@ function decorate(win) {
         event.preventDefault();
         const led = devices.find(d => /^LED/i.test(d.deviceName || ''));
         if (led) { clearTimeout(win._btT); win._btT = 0; return callback(led.deviceId); }
+        if (win._btAuto) { if (!win._btT) win._btT = setTimeout(() => { win._btT = 0; win._btAuto = false; callback(''); }, 10000); return; }   // connexion automatique : bande introuvable → abandon discret
         if (!win._btT) win._btT = setTimeout(() => {           // aucune bande trouvée en 8 s : choix manuel parmi les appareils vus
             win._btT = 0; const L = (win._btList || []).filter(d => d.deviceName);
             if (!L.length) return callback('');
@@ -108,7 +110,7 @@ function decorate(win) {
     wc0(win).on('did-finish-load', () => applyZoom(win, CFG.zoom == null && !firstZoomShown ? (firstZoomShown = true, 'first') : false));
     wc0(win).on('zoom-changed', (e, dir) => stepZoom(win, dir === 'in' ? 1 : -1));       // Ctrl + molette
     let mvT = 0; win.on('move', () => { if (zoomPref !== 'auto') return; clearTimeout(mvT); mvT = setTimeout(() => applyZoom(win, false), 400); });   // changement d'écran
-    win.once('ready-to-show', () => { if (CFG.display === 'fullscreen') win.setFullScreen(true); else if (CFG.display !== 'normal') win.maximize(); win.show(); });
+    win.once('ready-to-show', () => { if (CFG.display === 'fullscreen' || AUTOSTART) win.setFullScreen(true); else if (CFG.display !== 'normal') win.maximize(); win.show(); });
     const wc = win.webContents;
     wc.setWindowOpenHandler(({ url, frameName }) => {
         if (!url || url === 'about:blank' || url.startsWith('about:')) return { action: 'allow', overrideBrowserWindowOptions: { width: 900, height: 900, autoHideMenuBar: true, icon: iconPath() } };   // tickets, impressions
@@ -246,6 +248,18 @@ ipcMain.handle('covo:zoom', (e, o) => {
 ipcMain.handle('covo:info', () => ({ version: app.getVersion(), maj: content.maj(), base: site.current().href, browser: browser.name(), google: google.status(), staged: content.staged() }));
 ipcMain.handle('covo:apply-update', async () => { const r = content.applyStaged(); for (const w of wins) saveCartThenReload(w); return r; });
 ipcMain.handle('covo:open-app', (e, folder) => { openApp(folder); return true; });
+// 💡 Bande LED : connexion automatique au démarrage (Bluetooth exige un « geste » : le logiciel le fournit lui-même)
+ipcMain.handle('covo:led-auto', (e) => {
+    const win = BrowserWindow.fromWebContents(e.sender); if (!win) return false;
+    win._btAuto = true; setTimeout(() => { win._btAuto = false; }, 20000);
+    e.sender.executeJavaScript("window.covoLed && window.covoLed.connect({ auto: true })", true).catch(() => {});
+    return true;
+});
+// 🚀 Lancement automatique au démarrage de Windows (version portable : chemin réel de l'exécutable)
+function exePath() { return process.env.PORTABLE_EXECUTABLE_FILE || process.execPath; }
+function autostartState() { try { const s = app.getLoginItemSettings({ path: exePath(), args: ['--autostart'] }); return { on: !!s.openAtLogin, packaged: app.isPackaged, portable: !!process.env.PORTABLE_EXECUTABLE_FILE }; } catch (x) { return { on: false }; } }
+function setAutostart(on) { try { app.setLoginItemSettings({ openAtLogin: !!on, path: exePath(), args: ['--autostart'], name: 'COVO Pro' }); cfgMod.saveUser({ autostart: !!on }); } catch (x) {} return autostartState(); }
+ipcMain.handle('covo:autostart', (e, o) => (o && typeof o.on === 'boolean') ? setAutostart(o.on) : autostartState());
 
 /* ── Démarrage ── */
 app.on('second-instance', () => { const w = [...wins][0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } else openApp(); });
@@ -257,6 +271,7 @@ app.whenReady().then(async () => {
     // Même adresse que le site : s'il a déménagé (nouveau domaine), on suit et on emporte les données
     const moved = await site.follow();
     if (moved) { site.adopt(moved.to, moved.from); await site.migrate(moved.from, moved.to); }
+    if (app.isPackaged && CFG.autostart !== false && !autostartState().on) setAutostart(true);   // activé d'office (désactivable dans la boîte à outils)
     openApp(process.env.COVO_OPEN || CFG.home);
     // Contenu : vérification au démarrage puis toutes les 20 min — seuls les fichiers modifiés sont téléchargés
     const check = () => content.check(CFG.updateUrl || site.current().href).then(r => { if (r && r.ready) broadcast('covo:update-ready', r); }).catch(() => {});

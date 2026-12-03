@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('covoDesktop', {
     googleSetup: () => ipcRenderer.invoke('covo:google-open-setup'),
     injectGoogle: (o) => ipcRenderer.invoke('covo:google-inject', o),        // appelé par licence_check.js (Licence Pro)
     applyUpdate: () => ipcRenderer.invoke('covo:apply-update'),
+    ledAuto: () => ipcRenderer.invoke('covo:led-auto'),               // bande LED : connexion automatique (sans clic)
+    autostart: (o) => ipcRenderer.invoke('covo:autostart', o || {}),   // { on: true|false } · {} = lire
     zoom: (o) => ipcRenderer.invoke('covo:zoom', o || {}),            // { step: 1 | -1 } · { set: 0.8 | 'auto' } · {} = lire
     onZoom: (cb) => { ipcRenderer.on('covo:zoom', (e, r) => { try { cb(r); } catch (x) {} }); }
 });
