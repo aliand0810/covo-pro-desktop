@@ -18,6 +18,7 @@ const site = require('./site');
 const pair = require('./pair');
 const browser = require('./browser');
 const { log, recent, file: logFile } = require('./log');
+const nfcMod = require('./nfc');
 
 if (process.env.COVO_USERDATA) app.setPath('userData', process.env.COVO_USERDATA);   // tests
 const CFG = cfgMod.load();
@@ -261,6 +262,20 @@ function autostartState() { try { const s = app.getLoginItemSettings({ path: exe
 function setAutostart(on) { try { app.setLoginItemSettings({ openAtLogin: !!on, path: exePath(), args: ['--autostart'], name: 'COVO Pro' }); cfgMod.saveUser({ autostart: !!on }); } catch (x) {} return autostartState(); }
 ipcMain.handle('covo:autostart', (e, o) => (o && typeof o.on === 'boolean') ? setAutostart(o.on) : autostartState());
 
+/* ── Lecteur de badges NFC USB (ACR122U…) ── */
+let nfc = null;
+function nfcInit() {
+    if (nfc || process.platform !== 'win32' || CFG.nfc === false) return;
+    nfc = nfcMod.create({ dir: app.getPath('userData'), log: (m) => { try { log(m); } catch (e) {} }, send: (m) => broadcast('covo:nfc', m), cfg: { beep: CFG.nfcBeep !== false } });
+    nfc.start();
+}
+ipcMain.handle('covo:nfc', (e, o) => {
+    if (!nfc) return { available: false };
+    if (o && typeof o.beep === 'boolean') { cfgMod.saveUser({ nfcBeep: o.beep }); return nfc.setBeep(o.beep); }
+    return nfc.state();
+});
+app.on('before-quit', () => { if (nfc) nfc.stop(); });
+
 /* ── Démarrage ── */
 app.on('second-instance', () => { const w = [...wins][0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } else openApp(); });
 app.whenReady().then(async () => {
@@ -273,6 +288,7 @@ app.whenReady().then(async () => {
     if (moved) { site.adopt(moved.to, moved.from); await site.migrate(moved.from, moved.to); }
     if (app.isPackaged && CFG.autostart !== false && !autostartState().on) setAutostart(true);   // activé d'office (désactivable dans la boîte à outils)
     openApp(process.env.COVO_OPEN || CFG.home);
+    nfcInit();
     // Contenu : vérification au démarrage puis toutes les 20 min — seuls les fichiers modifiés sont téléchargés
     const check = () => content.check(CFG.updateUrl || site.current().href).then(r => { if (r && r.ready) broadcast('covo:update-ready', r); }).catch(() => {});
     setTimeout(check, +process.env.COVO_CHECK_DELAY || 8000); setInterval(check, 20 * 60 * 1000);

@@ -14,6 +14,8 @@ contextBridge.exposeInMainWorld('covoDesktop', {
     ledAuto: () => ipcRenderer.invoke('covo:led-auto'),               // bande LED : connexion automatique (sans clic)
     autostart: (o) => ipcRenderer.invoke('covo:autostart', o || {}),   // { on: true|false } · {} = lire
     zoom: (o) => ipcRenderer.invoke('covo:zoom', o || {}),            // { step: 1 | -1 } · { set: 0.8 | 'auto' } · {} = lire
+    nfc: (o) => ipcRenderer.invoke('covo:nfc', o || {}),             // lecteur de badges USB : {} = état · { beep: true|false }
+    onNfc: (cb) => { ipcRenderer.on('covo:nfc', (e, m) => { try { cb(m); } catch (x) {} }); },
     onZoom: (cb) => { ipcRenderer.on('covo:zoom', (e, r) => { try { cb(r); } catch (x) {} }); }
 });
 
