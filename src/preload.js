@@ -16,6 +16,8 @@ contextBridge.exposeInMainWorld('covoDesktop', {
     zoom: (o) => ipcRenderer.invoke('covo:zoom', o || {}),            // { step: 1 | -1 } · { set: 0.8 | 'auto' } · {} = lire
     nfc: (o) => ipcRenderer.invoke('covo:nfc', o || {}),             // lecteur de badges USB : {} = état · { beep: true|false }
     onNfc: (cb) => { ipcRenderer.on('covo:nfc', (e, m) => { try { cb(m); } catch (x) {} }); },
+    dlDir: (o) => ipcRenderer.invoke('covo:dl-dir', o || {}),        // dossier des tickets/sauvegardes : {} = lire · { pick } · { open } · { reset }
+    onDl: (cb) => { ipcRenderer.on('covo:dl', (e, m) => { try { cb(m); } catch (x) {} }); },
     onZoom: (cb) => { ipcRenderer.on('covo:zoom', (e, r) => { try { cb(r); } catch (x) {} }); }
 });
 

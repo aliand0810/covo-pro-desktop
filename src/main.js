@@ -276,10 +276,38 @@ ipcMain.handle('covo:nfc', (e, o) => {
 });
 app.on('before-quit', () => { if (nfc) nfc.stop(); });
 
+/* ── 📥 MAJ-109 : téléchargements automatiques (ticket de caisse, sauvegarde) enregistrés en silence ──
+   Plus aucune fenêtre « Enregistrer sous » après un encaissement : les fichiers ticket_AAAA-MM-JJ_….html
+   et covo_backup_….json vont directement dans Documents\COVO Pro\Tickets et …\Sauvegardes
+   (dossier modifiable depuis le panneau d'administration). Les autres téléchargements restent inchangés. */
+const AUTO_DL = [[/^ticket_\d{4}-\d\d-\d\d_.*\.html?$/i, 'Tickets'], [/^covo_backup_.*\.json(\.gz)?$/i, 'Sauvegardes']];
+function dlRoot() { return CFG.dlDir || cfgMod.load().dlDir || path.join(app.getPath('documents'), 'COVO Pro'); }
+function uniq(f) { if (!fs.existsSync(f)) return f; const e = path.extname(f), b = f.slice(0, -e.length || undefined); for (let i = 2; i < 999; i++) { const n = b + ' (' + i + ')' + e; if (!fs.existsSync(n)) return n; } return f; }
+function dlInit(ses) {
+    ses.on('will-download', (e, item) => {
+        const name = item.getFilename(); const m = AUTO_DL.find(r => r[0].test(name)); if (!m) return;
+        try {
+            const dir = path.join(dlRoot(), m[1]); fs.mkdirSync(dir, { recursive: true });
+            const dest = uniq(path.join(dir, name)); item.setSavePath(dest);
+            item.once('done', (ev, st) => { log('[dl] ' + st + ' ' + dest); if (st === 'completed') broadcast('covo:dl', { name, path: dest, kind: m[1] }); });
+        } catch (x) { log('[dl] ' + x.message); }
+    });
+}
+ipcMain.handle('covo:dl-dir', async (e, o) => {
+    if (o && o.pick) {
+        const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { title: 'Dossier des tickets et sauvegardes COVO', defaultPath: dlRoot(), properties: ['openDirectory', 'createDirectory'] });
+        if (!r.canceled && r.filePaths[0]) { CFG.dlDir = r.filePaths[0]; cfgMod.saveUser({ dlDir: CFG.dlDir }); }
+    }
+    if (o && o.reset) { CFG.dlDir = ''; cfgMod.saveUser({ dlDir: '' }); }
+    if (o && o.open) { const d = dlRoot(); fs.mkdirSync(d, { recursive: true }); shell.openPath(d); }
+    return { dir: dlRoot(), custom: !!CFG.dlDir };
+});
+
 /* ── Démarrage ── */
 app.on('second-instance', () => { const w = [...wins][0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } else openApp(); });
 app.whenReady().then(async () => {
     Menu.setApplicationMenu(null);
+    dlInit(session.defaultSession);
     content.init(app.isPackaged ? path.join(process.resourcesPath, 'content') : path.join(__dirname, '..', 'content'));
     content.applyStaged();                       // mise à jour téléchargée la dernière fois : appliquée avant d'ouvrir les fenêtres
     serve();
